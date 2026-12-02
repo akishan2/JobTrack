@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+jobtrack.db
+uploads/
+.DS_Store
