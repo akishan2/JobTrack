@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Reschedule Interview | JobTrack</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            background: #f3f5fa;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.07);
+        }
+
+        h1 { color: #192957; }
+
+        label {
+            display: block;
+            margin-top: 16px;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 11px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        button, .back-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .back-button { background: #64748b; }
+
+        .flash {
+            padding: 12px;
+            margin-bottom: 12px;
+            background: #fee2e2;
+            color: #991b1b;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Reschedule Interview</h1>
+
+    <p>
+        <strong>Student:</strong>
+        {{ interview.student_name }}
+    </p>
+
+    <p>
+        <strong>Job:</strong>
+        {{ interview.job_title }}
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <label for="interview_date">Interview Date</label>
+        <input
+            type="date"
+            id="interview_date"
+            name="interview_date"
+            value="{{ interview.interview_date }}"
+            required
+        >
+
+        <label for="interview_time">Interview Time</label>
+        <input
+            type="time"
+            id="interview_time"
+            name="interview_time"
+            value="{{ interview.interview_time }}"
+            required
+        >
+
+        <label for="interview_round">Interview Round</label>
+        <input
+            type="text"
+            id="interview_round"
+            name="interview_round"
+            value="{{ interview.interview_round }}"
+            required
+        >
+
+        <label for="meeting_link">Meeting Link</label>
+        <input
+            type="url"
+            id="meeting_link"
+            name="meeting_link"
+            value="{{ interview.meeting_link or '' }}"
+            placeholder="https://meet.google.com/..."
+        >
+
+        <label for="notes">Additional Notes</label>
+        <textarea
+            id="notes"
+            name="notes"
+            rows="4"
+            placeholder="Enter interview instructions"
+        >{{ interview.notes or '' }}</textarea>
+
+        <button type="submit">Save Changes</button>
+
+        <a href="{{ url_for('company_interviews') }}"
+           class="back-button">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

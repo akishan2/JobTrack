@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Application - JobTrack</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <h2>JobTrack</h2>
+
+        <div>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/">Home</a>
+        </div>
+    </nav>
+
+    <main class="form-container">
+
+        <h1>Edit Job Application</h1>
+        <p>Update your job application details below.</p>
+
+        <form method="POST">
+
+            <label>Company Name</label>
+            <input type="text" name="company"
+                   value="{{ application['company'] }}" required>
+
+            <label>Job Role</label>
+            <input type="text" name="role"
+                   value="{{ application['role'] }}" required>
+
+            <label>Application Date</label>
+            <input type="text" id="application-date" name="date"
+                   value="{{ application['date'] }}" required>
+
+            <label>Application Status</label>
+            <select name="status" required>
+                {% for status in ['Applied', 'Interview', 'Offer', 'Rejected'] %}
+                    <option value="{{ status }}"
+                        {% if application['status'] == status %}selected{% endif %}>
+                        {{ status }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label>Job Link</label>
+            <input type="url" name="job_link"
+                   value="{{ application['job_link'] or '' }}"
+                   placeholder="https://company.com/careers">
+
+            <label>Salary</label>
+            <input type="text" name="salary"
+                   value="{{ application['salary'] or '' }}"
+                   placeholder="e.g. 6 LPA">
+
+            <label>Job Location</label>
+            <input type="text" name="location"
+                   value="{{ application['location'] or '' }}"
+                   placeholder="e.g. Hyderabad">
+
+            <label>Notes</label>
+            <textarea name="notes" rows="4"
+                      placeholder="Add application notes">{{ application['notes'] or '' }}</textarea>
+
+            <hr>
+
+            <h2>Interview Details</h2>
+            <p>Update your interview information below.</p>
+
+            <label>Interview Date</label>
+            <input type="text" id="interview-date"
+                   name="interview_date"
+                   value="{{ application['interview_date'] or '' }}"
+                   placeholder="Select interview date">
+
+            <label>Interview Time</label>
+            <input type="text" id="interview-time"
+                   name="interview_time"
+                   value="{{ application['interview_time'] or '' }}"
+                   placeholder="Select interview time">
+
+            <label>Interview Round</label>
+            <input type="text" name="interview_round"
+                   value="{{ application['interview_round'] or '' }}"
+                   placeholder="e.g. Technical Round 1">
+
+            <label>Meeting Link</label>
+            <input type="url" name="meeting_link"
+                   value="{{ application['meeting_link'] or '' }}"
+                   placeholder="https://meet.google.com/...">
+
+            <button type="submit">Update Application</button>
+
+        </form>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+    <script>
+        flatpickr("#application-date", {
+            dateFormat: "Y-m-d",
+            altInput: true,
+            altFormat: "d F Y",
+            allowInput: true
+        });
+
+        flatpickr("#interview-date", {
+            dateFormat: "Y-m-d",
+            altInput: true,
+            altFormat: "d F Y",
+            allowInput: true
+        });
+
+        flatpickr("#interview-time", {
+            enableTime: true,
+            noCalendar: true,
+            dateFormat: "H:i",
+            altInput: true,
+            altFormat: "h:i K",
+            time_24hr: false,
+            allowInput: true
+        });
+    </script>
+
+</body>
+</html>

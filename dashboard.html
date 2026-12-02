@@ -1,0 +1,620 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - JobTrack</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .company-link {
+            background: none;
+            border: none;
+            color: #2563eb;
+            font-size: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .company-link:hover {
+            text-decoration: underline;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 450px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 25px;
+            border-radius: 12px;
+            position: relative;
+        }
+
+        .modal-content h2,
+        .modal-content h3 {
+            color: #192957;
+        }
+
+        .modal-content p {
+            overflow-wrap: anywhere;
+            margin: 12px 0;
+        }
+
+        .close-btn {
+            position: absolute;
+            right: 15px;
+            top: 12px;
+            border: none;
+            background: none;
+            font-size: 26px;
+            cursor: pointer;
+        }
+
+        .modal-divider {
+            margin-top: 18px;
+            border: 0;
+            border-top: 1px solid #ddd;
+        }
+
+        .upcoming-section {
+            margin-top: 30px;
+            margin-bottom: 35px;
+        }
+
+        .upcoming-table-container {
+            width: 100%;
+            overflow-x: auto;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .upcoming-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        .upcoming-table th {
+            background: #192957;
+            color: white;
+            padding: 14px;
+            text-align: left;
+        }
+
+        .upcoming-table td {
+            padding: 14px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .upcoming-company {
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .join-meeting-button {
+            display: inline-block;
+            padding: 7px 12px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+
+        .countdown {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .countdown-today {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .countdown-tomorrow {
+            background: #ffedd5;
+            color: #c2410c;
+        }
+
+        .countdown-upcoming {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .no-interviews {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <h2>JobTrack</h2>
+        <div>
+            <a href="/">Home</a>
+        </div>
+    </nav>
+
+    <main class="dashboard">
+
+        <!-- Search and filters -->
+
+        <form method="GET"
+              action="{{ url_for('dashboard') }}"
+              class="search-form">
+
+            <div class="search-box">
+                <span class="search-icon">⌕</span>
+                <input type="search"
+                       name="search"
+                       placeholder="Search company or job role..."
+                       value="{{ search }}">
+            </div>
+
+            <select name="status" class="filter-select">
+                <option value="All"
+                    {% if selected_status == "All" %}selected{% endif %}>
+                    All Statuses
+                </option>
+                <option value="Applied"
+                    {% if selected_status == "Applied" %}selected{% endif %}>
+                    Applied
+                </option>
+                <option value="Interview"
+                    {% if selected_status == "Interview" %}selected{% endif %}>
+                    Interview
+                </option>
+                <option value="Offer"
+                    {% if selected_status == "Offer" %}selected{% endif %}>
+                    Offer
+                </option>
+                <option value="Rejected"
+                    {% if selected_status == "Rejected" %}selected{% endif %}>
+                    Rejected
+                </option>
+            </select>
+
+            <select name="sort" class="filter-select">
+                <option value="newest"
+                    {% if sort_by == "newest" %}selected{% endif %}>
+                    Newest First
+                </option>
+                <option value="oldest"
+                    {% if sort_by == "oldest" %}selected{% endif %}>
+                    Oldest First
+                </option>
+            </select>
+
+            <button type="submit" class="filter-button">Search</button>
+            <a href="{{ url_for('dashboard') }}" class="reset-button">Reset</a>
+
+        </form>
+
+        <h1>Dashboard</h1>
+        <p>Track and manage your job applications.</p>
+
+        <a href="/add" class="add-button">+ Add Application</a>
+
+        <!-- Statistics -->
+
+        <section class="stats">
+            <div class="stat-card">
+                <h3>Total Applications</h3>
+                <h2>{{ total }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Applied</h3>
+                <h2>{{ applied }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Interviews</h3>
+                <h2>{{ interviews }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Offers</h3>
+                <h2>{{ offers }}</h2>
+            </div>
+        </section>
+
+        <!-- Upcoming interviews -->
+
+        <section class="upcoming-section">
+
+            <h2>Upcoming Interviews 📅</h2>
+
+            {% if upcoming_interviews %}
+
+            <div class="upcoming-table-container">
+                <table class="upcoming-table">
+
+                    <thead>
+                        <tr>
+                            <th>Company</th>
+                            <th>Job Role</th>
+                            <th>Interview Date</th>
+                            <th>Time</th>
+                            <th>Round</th>
+                            <th>Countdown</th>
+                            <th>Meeting</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for interview in upcoming_interviews %}
+                        <tr>
+
+                            <td class="upcoming-company">
+                                {{ interview['company'] }}
+                            </td>
+
+                            <td>{{ interview['role'] }}</td>
+
+                            <td class="interview-date">
+                                {{ interview['interview_date'] }}
+                            </td>
+
+                            <td>
+                                {{ interview['interview_time'] or 'Not specified' }}
+                            </td>
+
+                            <td>
+                                {{ interview['interview_round'] or 'Not specified' }}
+                            </td>
+
+                            <td>
+                                <span class="countdown"
+                                      data-date="{{ interview['interview_date'] }}">
+                                    Calculating...
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if interview['meeting_link'] %}
+                                <a href="#"
+                                   class="join-meeting-button meeting-link"
+                                   data-url="{{ interview['meeting_link'] | e }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+                                    Join Meeting
+                                </a>
+                                {% else %}
+                                Not available
+                                {% endif %}
+                            </td>
+
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+            {% else %}
+                <p class="no-interviews">
+                    No upcoming interviews scheduled.
+                </p>
+            {% endif %}
+
+        </section>
+
+        <!-- Recent applications -->
+
+        <h2>Recent Applications</h2>
+
+        {% if applications %}
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Job Role</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for application in applications %}
+                    <tr>
+
+                        <td>
+                            <button
+                                type="button"
+                                class="company-link"
+                                onclick="openCompanyDetails(this)"
+                                data-company="{{ application['company'] | e }}"
+                                data-role="{{ application['role'] | e }}"
+                                data-date="{{ application['date'] | e }}"
+                                data-status="{{ application['status'] | e }}"
+                                data-link="{{ (application['job_link'] or '') | e }}"
+                                data-salary="{{ (application['salary'] or '') | e }}"
+                                data-location="{{ (application['location'] or '') | e }}"
+                                data-notes="{{ (application['notes'] or '') | e }}"
+                                data-interview-date="{{ (application['interview_date'] or '') | e }}"
+                                data-interview-time="{{ (application['interview_time'] or '') | e }}"
+                                data-interview-round="{{ (application['interview_round'] or '') | e }}"
+                                data-meeting-link="{{ (application['meeting_link'] or '') | e }}">
+                                {{ application['company'] }}
+                            </button>
+                        </td>
+
+                        <td>{{ application['role'] }}</td>
+                        <td>{{ application['date'] }}</td>
+                        <td>{{ application['status'] }}</td>
+
+                        <td>
+                            <a href="{{ url_for('edit_application', id=application['id']) }}"
+                               class="edit-button">
+                                Edit
+                            </a>
+
+                            <form
+                                action="{{ url_for('delete_application', id=application['id']) }}"
+                                method="POST"
+                                style="display: inline;"
+                                onsubmit="return confirm('Are you sure you want to delete this application?');">
+
+                                <button type="submit" class="delete-button">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+            <p>No applications found.</p>
+        {% endif %}
+
+    </main>
+
+    <!-- Company details popup -->
+
+    <div id="companyModal"
+         class="modal"
+         onclick="closeModalOutside(event)">
+
+        <div class="modal-content">
+
+            <button type="button"
+                    class="close-btn"
+                    onclick="closeCompanyDetails()">
+                &times;
+            </button>
+
+            <h2 id="companyName"></h2>
+
+            <p><strong>Role:</strong> <span id="companyRole"></span></p>
+            <p><strong>Application Date:</strong> <span id="companyDate"></span></p>
+            <p><strong>Status:</strong> <span id="companyStatus"></span></p>
+            <p><strong>Salary:</strong> <span id="companySalary"></span></p>
+            <p><strong>Location:</strong> <span id="companyLocation"></span></p>
+            <p><strong>Notes:</strong> <span id="companyNotes"></span></p>
+
+            <p>
+                <strong>Job Link:</strong>
+                <a id="companyLink"
+                   href="#"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Open Job Link
+                </a>
+            </p>
+
+            <hr class="modal-divider">
+
+            <h3>Interview Details</h3>
+
+            <p><strong>Interview Date:</strong> <span id="interviewDate"></span></p>
+            <p><strong>Interview Time:</strong> <span id="interviewTime"></span></p>
+            <p><strong>Interview Round:</strong> <span id="interviewRound"></span></p>
+
+            <p>
+                <strong>Meeting Link:</strong>
+                <a id="meetingLink"
+                   href="#"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Join Meeting
+                </a>
+            </p>
+
+        </div>
+    </div>
+
+    <script>
+
+        // Calculate interview countdowns using the visitor's local date.
+
+        function updateCountdowns() {
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            document.querySelectorAll(".countdown").forEach(function(element) {
+
+                const dateValue = element.dataset.date;
+                const parts = dateValue.split("-").map(Number);
+
+                const interviewDate = new Date(
+                    parts[0],
+                    parts[1] - 1,
+                    parts[2]
+                );
+
+                const difference = Math.round(
+                    (interviewDate - today) / (1000 * 60 * 60 * 24)
+                );
+
+                element.className = "countdown";
+
+                if (difference === 0) {
+                    element.textContent = "Today";
+                    element.classList.add("countdown-today");
+                } else if (difference === 1) {
+                    element.textContent = "Tomorrow";
+                    element.classList.add("countdown-tomorrow");
+                } else if (difference > 1) {
+                    element.textContent = difference + " days left";
+                    element.classList.add("countdown-upcoming");
+                } else {
+                    element.textContent = "Past";
+                }
+
+            });
+        }
+
+        updateCountdowns();
+
+
+        // Safely display only HTTP and HTTPS links.
+
+        function setSafeLink(element, value, label) {
+
+            element.style.display = "none";
+            element.removeAttribute("href");
+
+            if (!value) return;
+
+            try {
+                const url = new URL(value);
+
+                if (url.protocol === "http:" || url.protocol === "https:") {
+                    element.href = url.href;
+                    element.textContent = label;
+                    element.style.display = "inline";
+                }
+            } catch {
+                element.style.display = "none";
+            }
+        }
+
+
+        // Company details popup.
+
+        function openCompanyDetails(button) {
+
+            const data = button.dataset;
+
+            document.getElementById("companyName").textContent =
+                data.company || "Not provided";
+
+            document.getElementById("companyRole").textContent =
+                data.role || "Not provided";
+
+            document.getElementById("companyDate").textContent =
+                data.date || "Not provided";
+
+            document.getElementById("companyStatus").textContent =
+                data.status || "Not provided";
+
+            document.getElementById("companySalary").textContent =
+                data.salary || "Not provided";
+
+            document.getElementById("companyLocation").textContent =
+                data.location || "Not provided";
+
+            document.getElementById("companyNotes").textContent =
+                data.notes || "No notes available";
+
+            setSafeLink(
+                document.getElementById("companyLink"),
+                data.link,
+                "Open Job Link"
+            );
+
+            document.getElementById("interviewDate").textContent =
+                data.interviewDate || "Not scheduled";
+
+            document.getElementById("interviewTime").textContent =
+                data.interviewTime || "Not scheduled";
+
+            document.getElementById("interviewRound").textContent =
+                data.interviewRound || "Not provided";
+
+            setSafeLink(
+                document.getElementById("meetingLink"),
+                data.meetingLink,
+                "Join Meeting"
+            );
+
+            document.getElementById("companyModal").style.display = "flex";
+        }
+
+
+        function closeCompanyDetails() {
+            document.getElementById("companyModal").style.display = "none";
+        }
+
+
+        function closeModalOutside(event) {
+            if (event.target.id === "companyModal") {
+                closeCompanyDetails();
+            }
+        }
+
+
+        document.addEventListener("keydown", function(event) {
+            if (event.key === "Escape") {
+                closeCompanyDetails();
+            }
+        });
+
+
+        // Validate meeting links in Upcoming Interviews.
+
+        document.querySelectorAll(".meeting-link").forEach(function(link) {
+
+            const value = link.dataset.url;
+
+            try {
+                const url = new URL(value);
+
+                if (url.protocol === "http:" || url.protocol === "https:") {
+                    link.href = url.href;
+                } else {
+                    link.style.display = "none";
+                }
+            } catch {
+                link.style.display = "none";
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

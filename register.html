@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register | JobTrack</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f5fa;
+            font-family: Arial, sans-serif;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 35px;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+
+        .brand {
+            color: #192957;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .nav-buttons a {
+            padding: 10px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .home-button {
+            color: #192957;
+            border: 1px solid #192957;
+        }
+
+        .login-button {
+            background: #2563eb;
+            color: white;
+        }
+
+        .register-container {
+            width: 90%;
+            max-width: 450px;
+            margin: 45px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #192957;
+            margin-bottom: 8px;
+        }
+
+        .description {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 17px;
+            margin-bottom: 7px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .password-hint {
+            color: #777;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .submit-button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
+            background: #192957;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .submit-button:hover {
+            background: #2563eb;
+        }
+
+        .flash-message {
+            padding: 11px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .footer-text {
+            text-align: center;
+            margin-top: 22px;
+            color: #555;
+        }
+
+        .footer-text a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        @media (max-width: 500px) {
+            .topbar {
+                padding: 15px;
+            }
+
+            .brand {
+                font-size: 21px;
+            }
+
+            .nav-buttons a {
+                padding: 9px 11px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">JobTrack</div>
+
+        <div class="nav-buttons">
+            <a href="/" class="home-button">Home</a>
+            <a href="{{ url_for('login') }}" class="login-button">Login</a>
+        </div>
+    </header>
+
+    <main class="register-container">
+
+        <h1>Create Account</h1>
+
+        <p class="description">
+            Join JobTrack and start your journey.
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('register') }}">
+
+            <!-- Account Type FIRST -->
+            <label for="role">Register As</label>
+
+            <select id="role" name="role" required>
+                <option value="">Select Account Type</option>
+                <option value="student">Student / Job Seeker</option>
+                <option value="company">Company / Recruiter</option>
+            </select>
+
+            <!-- Name -->
+            <label for="name">Full Name / Company Name</label>
+
+            <input
+                type="text"
+                id="name"
+                name="name"
+                placeholder="Enter your name"
+                maxlength="100"
+                autocomplete="name"
+                required
+            >
+
+            <!-- Email -->
+            <label for="email">Email Address</label>
+
+            <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Enter your email"
+                maxlength="254"
+                autocomplete="email"
+                required
+            >
+
+            <!-- Password -->
+            <label for="password">Password</label>
+
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Create a password"
+                minlength="8"
+                autocomplete="new-password"
+                required
+            >
+
+            <p class="password-hint">
+                Password must contain at least 8 characters.
+            </p>
+
+            <button type="submit" class="submit-button">
+                Create Account
+            </button>
+
+        </form>
+
+        <p class="footer-text">
+            Already have an account?
+            <a href="{{ url_for('login') }}">Login here</a>
+        </p>
+
+    </main>
+
+</body>
+</html>

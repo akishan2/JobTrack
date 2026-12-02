@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Post a Job | JobTrack</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f5fa;
+            font-family: Arial, sans-serif;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 35px;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+
+        .brand {
+            color: #192957;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .nav-buttons a {
+            padding: 10px 17px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .back-button {
+            color: #192957;
+            border: 1px solid #192957;
+        }
+
+        .logout-button {
+            background: #dc2626;
+            color: white;
+        }
+
+        .form-container {
+            width: 90%;
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.07);
+        }
+
+        h1 {
+            color: #192957;
+            margin-bottom: 8px;
+        }
+
+        .description {
+            color: #777;
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            margin-top: 19px;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .form-hint {
+            color: #777;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .flash-message {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .publish-button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 28px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .publish-button:hover {
+            background: #1d4ed8;
+        }
+
+        @media (max-width: 500px) {
+            .topbar {
+                padding: 15px;
+            }
+
+            .form-container {
+                padding: 22px;
+                margin-top: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="topbar">
+
+        <div class="brand">JobTrack</div>
+
+        <div class="nav-buttons">
+            <a href="{{ url_for('company_dashboard') }}"
+               class="back-button">
+                Back to Dashboard
+            </a>
+
+            <a href="{{ url_for('logout') }}"
+               class="logout-button">
+                Logout
+            </a>
+        </div>
+
+    </header>
+
+    <main class="form-container">
+
+        <h1>Post a New Job</h1>
+
+        <p class="description">
+            Share your job opportunity with students and find suitable candidates.
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('create_job') }}">
+
+            <label for="title">Job Title *</label>
+
+            <input
+                type="text"
+                id="title"
+                name="title"
+                placeholder="Example: Python Developer"
+                maxlength="150"
+                required
+            >
+
+            <label for="description">Job Description *</label>
+
+            <textarea
+                id="description"
+                name="description"
+                placeholder="Describe the job role and responsibilities..."
+                required
+            ></textarea>
+
+            <label for="location">Job Location</label>
+
+            <input
+                type="text"
+                id="location"
+                name="location"
+                placeholder="Example: Hyderabad, Telangana"
+            >
+
+            <label for="salary">Salary / Stipend</label>
+
+            <input
+                type="text"
+                id="salary"
+                name="salary"
+                placeholder="Example: ₹4–6 LPA or ₹15,000/month"
+            >
+
+            <label for="job_type">Job Type *</label>
+
+            <select id="job_type" name="job_type" required>
+
+                <option value="">Select Job Type</option>
+
+                <option value="Full-time">Full-time</option>
+
+                <option value="Part-time">Part-time</option>
+
+                <option value="Internship">Internship</option>
+
+                <option value="Contract">Contract</option>
+
+            </select>
+
+            <label for="requirements">Skills and Requirements</label>
+
+            <textarea
+                id="requirements"
+                name="requirements"
+                placeholder="Example: Python, SQL, communication skills..."
+            ></textarea>
+
+            <p class="form-hint">
+                Fields marked with * are required.
+            </p>
+
+            <button type="submit" class="publish-button">
+                Publish Job
+            </button>
+
+        </form>
+
+    </main>
+
+</body>
+</html>

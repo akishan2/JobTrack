@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Application - JobTrack</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <h2>JobTrack</h2>
+
+        <div>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/">Home</a>
+        </div>
+    </nav>
+
+    <main class="form-container">
+
+        <h1>Add Job Application</h1>
+        <p>Enter your job application details below.</p>
+
+        <form action="{{ url_for('save_application') }}" method="POST">
+
+            {% if error %}
+                <p class="error-message">{{ error }}</p>
+            {% endif %}
+
+            <label>Company Name</label>
+            <input type="text" name="company"
+                   placeholder="e.g. Google" required>
+
+            <label>Job Role</label>
+            <input type="text" name="role"
+                   placeholder="e.g. Python Developer" required>
+
+            <label>Application Date</label>
+            <input type="text" id="application-date"
+                   name="date"
+                   placeholder="Select application date" required>
+
+            <label>Application Status</label>
+            <select name="status" required>
+                <option value="">Select Status</option>
+                <option value="Applied">Applied</option>
+                <option value="Interview">Interview</option>
+                <option value="Offer">Offer</option>
+                <option value="Rejected">Rejected</option>
+            </select>
+
+            <label>Job Link</label>
+            <input type="url" name="job_link"
+                   placeholder="https://company.com/careers">
+
+            <label>Salary</label>
+            <input type="text" name="salary"
+                   placeholder="e.g. 6 LPA">
+
+            <label>Job Location</label>
+            <input type="text" name="location"
+                   placeholder="e.g. Hyderabad">
+
+            <label>Notes</label>
+            <textarea name="notes"
+                      placeholder="Add other application notes"
+                      rows="4"></textarea>
+
+            <hr>
+
+            <h2>Interview Details</h2>
+            <p>Fill these fields when an interview is scheduled.</p>
+
+            <label>Interview Date</label>
+            <input type="text" id="interview-date"
+                   name="interview_date"
+                   placeholder="Select interview date">
+
+            <label>Interview Time</label>
+            <input type="text" id="interview-time"
+                   name="interview_time"
+                   placeholder="Select interview time">
+
+            <label>Interview Round</label>
+            <input type="text" name="interview_round"
+                   placeholder="e.g. Technical Round 1">
+
+            <label>Meeting Link</label>
+            <input type="url" name="meeting_link"
+                   placeholder="https://meet.google.com/...">
+
+            <button type="submit">Save Application</button>
+
+        </form>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+    <script>
+        flatpickr("#application-date", {
+            dateFormat: "Y-m-d",
+            altInput: true,
+            altFormat: "d F Y",
+            allowInput: true
+        });
+
+        flatpickr("#interview-date", {
+            dateFormat: "Y-m-d",
+            altInput: true,
+            altFormat: "d F Y",
+            allowInput: true
+        });
+
+        flatpickr("#interview-time", {
+            enableTime: true,
+            noCalendar: true,
+            dateFormat: "H:i",
+            altInput: true,
+            altFormat: "h:i K",
+            time_24hr: false,
+            allowInput: true
+        });
+    </script>
+
+</body>
+</html>

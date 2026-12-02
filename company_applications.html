@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Applicants | JobTrack</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f5fa;
+            color: #192957;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        }
+
+        .topbar a {
+            text-decoration: none;
+            color: white;
+            background: #2563eb;
+            padding: 10px 15px;
+            border-radius: 6px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .application-card {
+            background: white;
+            padding: 22px;
+            margin: 18px 0;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.07);
+        }
+
+        .application-card h3 {
+            margin-top: 0;
+        }
+
+        .details {
+            color: #666;
+            line-height: 1.8;
+        }
+
+        .status-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        select, button {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .download, .schedule-button {
+            display: inline-block;
+            margin-top: 12px;
+            margin-right: 8px;
+            padding: 10px 14px;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .download {
+            background: #16a34a;
+        }
+
+        .schedule-button {
+            background: #7c3aed;
+        }
+
+        .schedule-button:hover {
+            background: #6d28d9;
+        }
+
+        .message {
+            padding: 12px;
+            margin: 12px 0;
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 6px;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        @media(max-width: 600px) {
+            .topbar {
+                flex-direction: column;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="topbar">
+    <h2>JobTrack</h2>
+
+    <a href="{{ url_for('company_dashboard') }}">
+        Dashboard
+    </a>
+</nav>
+
+<main class="container">
+
+    <h1>Job Applicants</h1>
+    <p>Review students who applied for your jobs.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <h3>{{ applications|length }} application(s)</h3>
+
+    {% if applications %}
+
+        {% for application in applications %}
+
+            <section class="application-card">
+
+                <h3>{{ application['student_name'] }}</h3>
+
+                <p class="details">
+                    <strong>Job:</strong>
+                    {{ application['job_title'] }}<br>
+
+                    <strong>Email:</strong>
+                    {{ application['student_email'] }}<br>
+
+                    <strong>Applied:</strong>
+                    {{ application['applied_at'] }}<br>
+
+                    <strong>Current status:</strong>
+                    {{ application['status'] }}
+                </p>
+
+                {% if application['resume'] %}
+
+                    <a class="download"
+                       href="{{ url_for(
+                           'download_resume',
+                           application_id=application['application_id']
+                       ) }}">
+                        Download Resume
+                    </a>
+
+                {% else %}
+                    <p>No resume uploaded.</p>
+                {% endif %}
+
+                <!-- SCHEDULE INTERVIEW BUTTON -->
+                <a class="schedule-button"
+                   href="{{ url_for(
+                       'schedule_interview',
+                       application_id=application['application_id']
+                   ) }}">
+                    📅 Schedule Interview
+                </a>
+
+                <!-- UPDATE APPLICATION STATUS -->
+                <form class="status-form"
+                      method="POST"
+                      action="{{ url_for(
+                          'update_application_status',
+                          application_id=application['application_id']
+                      ) }}">
+
+                    <select name="status" required>
+
+                        <option value="Applied"
+                            {% if application['status'] == 'Applied' %}selected{% endif %}>
+                            Applied
+                        </option>
+
+                        <option value="Shortlisted"
+                            {% if application['status'] == 'Shortlisted' %}selected{% endif %}>
+                            Shortlisted
+                        </option>
+
+                        <option value="Rejected"
+                            {% if application['status'] == 'Rejected' %}selected{% endif %}>
+                            Rejected
+                        </option>
+
+                    </select>
+
+                    <button type="submit">
+                        Update Status
+                    </button>
+
+                </form>
+
+            </section>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            <h3>No applicants yet</h3>
+            <p>Student applications will appear here.</p>
+        </div>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>
