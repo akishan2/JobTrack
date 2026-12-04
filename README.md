@@ -1,0 +1,1 @@
+A Python and Flask-based Job Tracker web application designed to manage job applications and campus placements. It provides student and company workflows for tracking applications, managing applicant details, updating application statuses, scheduling interviews, and monitoring placement activities using an SQLite database.
